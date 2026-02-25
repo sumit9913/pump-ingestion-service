@@ -9,6 +9,7 @@ import { errorHandler } from "./shared/middleware/errorHandler";
 import { MongoReadingRepository } from "./modules/readings/infrastructure/mongo/MongoReadingRepository";
 import { HttpWebhookPublisher } from "./modules/readings/infrastructure/webhook/HttpWebhookPublisher";
 import { IngestReadingUseCase } from "./modules/readings/application/IngestReadingUseCase";
+import { GetPumpReadingsUseCase } from "./modules/readings/application/GetPumpReadingsUseCase";
 import { ReadingsController } from "./modules/readings/presentation/ReadingsController";
 import { createReadingsRouter } from "./modules/readings/presentation/readings.routes";
 import { setupSwagger } from "./config/swagger";
@@ -30,7 +31,8 @@ export const createApp = (db: Db, webhookUrl: string) => {
   const webhookPublisher = new HttpWebhookPublisher(webhookUrl, requestLogger.logger);
 
   const ingestUseCase = new IngestReadingUseCase(readingRepository, webhookPublisher);
-  const controller = new ReadingsController(ingestUseCase);
+  const getReadingsUseCase = new GetPumpReadingsUseCase(readingRepository);
+  const controller = new ReadingsController(ingestUseCase, getReadingsUseCase);
 
   app.use(createReadingsRouter(controller));
 

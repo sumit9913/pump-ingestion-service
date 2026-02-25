@@ -8,6 +8,7 @@ export type IngestReadingCommand = {
   pumpId: string;
   payload: Record<string, unknown>;
   receivedAtIso: string;
+  correlationId?: string;
 };
 
 export class IngestReadingUseCase {
@@ -27,19 +28,21 @@ export class IngestReadingUseCase {
 
     const { timestamp: _t, status: _s, ...rest } = command.payload;
 
-    const reading: PumpReading = {
+    const readingBase = {
       tenantId: command.tenantId,
       pumpId: command.pumpId,
       timestamp,
-      status,
       metrics: rest,
       receivedAt: command.receivedAtIso
     };
+
+    const reading: PumpReading = status ? { ...readingBase, status } : readingBase;
 
     const id = await this.readingRepository.insertReading(reading);
 
     if (status === "CRITICAL") {
       await this.webhookPublisher.publishCritical({
+        correlation_id: command.correlationId,
         tenantId: command.tenantId,
         pumpId: command.pumpId,
         timestamp,

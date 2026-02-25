@@ -6,6 +6,52 @@ export const createReadingsRouter = (controller: ReadingsController): Router => 
   /**
    * @openapi
    * /api/v1/pumps/{pumpId}/readings:
+  *   get:
+  *     summary: Fetch pump readings for a tenant
+  *     tags:
+  *       - Readings
+  *     security:
+  *       - bearerAuth: []
+  *     parameters:
+  *       - in: path
+  *         name: pumpId
+  *         required: true
+  *         schema:
+  *           type: string
+  *         description: The pump ID
+  *       - in: header
+  *         name: x-tenant-id
+  *         required: true
+  *         schema:
+  *           type: string
+  *         description: The tenant/customer ID
+  *     responses:
+  *       200:
+  *         description: List of readings
+  *         content:
+  *           application/json:
+  *             schema:
+  *               type: object
+  *               properties:
+  *                 readings:
+  *                   type: array
+  *                   items:
+  *                     type: object
+  *                     properties:
+  *                       id:
+  *                         type: string
+  *                       tenantId:
+  *                         type: string
+  *                       pumpId:
+  *                         type: string
+  *                       timestamp:
+  *                         type: string
+  *                       status:
+  *                         type: string
+  *                       metrics:
+  *                         type: object
+  *                       receivedAt:
+  *                         type: string
    *   post:
    *     summary: Ingest a new pump reading (schema-less)
    *     tags:
@@ -74,6 +120,7 @@ export const createReadingsRouter = (controller: ReadingsController): Router => 
    *                 error:
    *                   type: string
    */
+  router.get("/api/v1/pumps/:pumpId/readings", controller.getReadings);
   router.post("/api/v1/pumps/:pumpId/readings", controller.postReading);
   return router;
 };
